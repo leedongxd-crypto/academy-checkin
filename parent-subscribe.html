@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>학원 등원 알림 신청</title>
+<script src="https://cdn.onesignal.com/sdks/OneSignalSDK.js" defer></script>
+<style>
+  body { font-family: -apple-system, sans-serif; text-align: center; padding: 40px 20px; background: #f7f7f5; }
+  h1 { font-size: 20px; margin-bottom: 12px; }
+  p { color: #555; font-size: 15px; line-height: 1.6; }
+  button { margin-top: 20px; padding: 14px 28px; font-size: 16px; border-radius: 8px; border: none; background: #2563eb; color: #fff; }
+  button:disabled { background: #ccc; }
+</style>
+</head>
+<body>
+<h1>학원 등원 알림 신청</h1>
+<p id="msg">잠시만 기다려주세요...</p>
+<button id="subBtn" style="display:none;">알림 받기 설정</button>
+
+<script>
+// ⚠️ 아래 값을 OneSignal 대시보드에서 발급받은 App ID로 바꿔주세요.
+const ONESIGNAL_APP_ID = "여기에_원시그널_APP_ID_붙여넣기";
+
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+const params = new URLSearchParams(window.location.search);
+const studentId = params.get("id"); // 예: parent-subscribe.html?id=student001
+
+OneSignalDeferred.push(async function (OneSignal) {
+  await OneSignal.init({ appId: ONESIGNAL_APP_ID });
+
+  const msg = document.getElementById("msg");
+  const btn = document.getElementById("subBtn");
+
+  if (!studentId) {
+    msg.textContent = "잘못된 링크입니다. 학원에 문의해주세요.";
+    return;
+  }
+
+  msg.textContent = "아래 버튼을 눌러 알림을 켜주세요.";
+  btn.style.display = "inline-block";
+
+  btn.onclick = async () => {
+    btn.disabled = true;
+    await OneSignal.Notifications.requestPermission();
+    await OneSignal.login(studentId); // 이 학생과 이 브라우저(부모님 폰)를 연결
+    msg.textContent = "설정 완료! 이제 자녀 등원 시 알림을 받으실 수 있어요.";
+    btn.style.display = "none";
+  };
+});
+</script>
+</body>
+</html>
